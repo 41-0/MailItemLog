@@ -111,7 +111,7 @@ function M.pumpInbox(now)
 end
 
 function M.buildInboxControls(frame)
-    frame.clearInboxes = M.button(frame, "Clear All", 96, 22, 535, -76, function()
+    frame.clearInboxes = M.button(frame, "Clear All", 96, 22, 0, 0, function()
         StaticPopup_Show("MAILITEMLOG_CLEAR_INBOXES")
     end)
     frame.chooseInbox = M.button(frame, "Next character", 119, 22, 639, -76, function()

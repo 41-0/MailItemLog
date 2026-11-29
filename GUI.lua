@@ -351,13 +351,14 @@ M.redraw = function()
     M.enable(window.sharedTab, M.view ~= "shared")
     M.enable(window.rtsTab, M.view ~= "rts")
     if window.characterTab then
+        for _, button in pairs(window.characterModeButtons) do
+            if M.view == "characters" then button:Show() else button:Hide() end
+        end
         if M.view == "characters" then
             window.characterList:Show()
-            window.characterMode:Show()
             window.characterInfo:Show()
         else
             window.characterList:Hide()
-            window.characterMode:Hide()
             window.characterInfo:Hide()
         end
         M.enable(window.characterTab, M.view ~= "characters")
@@ -445,6 +446,19 @@ M.redraw = function()
             x = x + column[3]
         else
             heading:Hide()
+        end
+    end
+    if M.view == "characters" or M.view == "inbox" then
+        local button = M.view == "characters" and window.characterModeButtons.Changes or window.clearInboxes
+        local lastHeading = window.headings[table.getn(columns)]
+        button:ClearAllPoints()
+        button:SetPoint("BOTTOMRIGHT", lastHeading, "TOPRIGHT", 0, 9)
+        if M.view == "characters" then
+            local occupiedWidth = 8
+            for _, modeButton in pairs(window.characterModeButtons) do
+                occupiedWidth = occupiedWidth + modeButton:GetWidth()
+            end
+            window.characterInfo:SetWidth(x - 183 - occupiedWidth - 8)
         end
     end
     for index, cells in ipairs(window.rows) do

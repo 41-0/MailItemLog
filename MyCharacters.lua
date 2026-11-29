@@ -296,12 +296,24 @@ function M.buildCharacterControls(frame)
     end
     sidebar.up = M.button(sidebar, "Up", 71, 22, 0, -279, function() scroll(-1) end)
     sidebar.down = M.button(sidebar, "Down", 71, 22, 78, -279, function() scroll(1) end)
-    frame.characterMode = M.button(frame, "", 110, 22, 639, -76, function()
-        mode = mode == "Bags" and "Inbox" or mode == "Inbox" and "Changes" or "Bags"
-        M.page = 1
-        M.redraw()
-    end)
     frame.characterInfo = M.label(frame, "GameFontHighlightSmall", 183, -145)
+    frame.characterInfo:SetHeight(24)
+    frame.characterModeButtons = {}
+    local previous
+    for _, name in ipairs({ "Changes", "Inbox", "Bags" }) do
+        local targetMode = name
+        local button = M.button(frame, name, 74, 22, 0, 0, function()
+            mode = targetMode
+            M.page = 1
+            M.redraw()
+        end)
+        button:ClearAllPoints()
+        if previous then
+            button:SetPoint("RIGHT", previous, "LEFT", -4, 0)
+        end
+        frame.characterModeButtons[name] = button
+        previous = button
+    end
 end
 
 function M.getCharacterTabItems(frame)
@@ -312,7 +324,6 @@ function M.getCharacterTabItems(frame)
         selected = records[own] and own or keys[1]
         record = selected and records[selected]
     end
-    frame.characterMode:SetText(mode)
     local list = frame.characterList
     local maximum = math.max(0, table.getn(keys) - table.getn(list.rows))
     characterOffset = math.min(maximum, math.max(0, characterOffset))
@@ -329,7 +340,9 @@ function M.getCharacterTabItems(frame)
     end
     M.enable(list.up, characterOffset > 0)
     M.enable(list.down, characterOffset < maximum)
-    M.enable(frame.characterMode, record ~= nil)
+    for name, button in pairs(frame.characterModeButtons) do
+        M.enable(button, record ~= nil and name ~= mode)
+    end
     frame.characterInfo:SetText("")
     if not supported then return {}, "My Characters requires ImportFile and ExportFile." end
     if not record then

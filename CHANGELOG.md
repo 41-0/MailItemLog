@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.11
+
+- Aligned My Characters view buttons and Inbox Clear All with their last column headers.
+
+## 0.8.10
+
+- Moved Inbox Clear All to the right edge of the status row.
+
+## 0.8.9
+
+- Replaced the My Characters view toggle with Bags, Inbox, and Changes buttons beside the recording status.
+
 ## 0.8.8
 
 - Removed third-party tooltip integrations and their diagnostic command.
