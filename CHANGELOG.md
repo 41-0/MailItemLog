@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.15
+
+- Kept the minimap icon inside the screen when dragging or restoring its saved position.
+
+## 0.8.14
+
+- Restored saved minimap icon positions through a screen-relative anchor independent of minimap scale.
+
+## 0.8.13
+
+- Restored MinimapButtonBag discovery and removed drag bounds based on UIParent size.
+
+## 0.8.12
+
+- Made the minimap icon freely draggable and saved its position relative to the screen.
+
 ## 0.8.11
 
 - Aligned My Characters view buttons and Inbox Clear All with their last column headers.

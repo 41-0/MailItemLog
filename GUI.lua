@@ -43,7 +43,7 @@ function M.addMinimapIcon()
     local icon = CreateFrame("Button", "MailItemLogMinimapButton", Minimap)
     icon:SetWidth(31)
     icon:SetHeight(31)
-    icon:SetFrameLevel(Minimap:GetFrameLevel() + 8)
+    icon:SetFrameStrata("MEDIUM")
     icon:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
     local art = icon:CreateTexture(nil, "BACKGROUND")
     art:SetWidth(19)
@@ -55,26 +55,75 @@ function M.addMinimapIcon()
     border:SetHeight(53)
     border:SetPoint("TOPLEFT", icon, "TOPLEFT", 0, 0)
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-    local function position()
-        local angle = M.db.minimapAngle or 225
+    -- Position an anchor in UIParent units so the minimap's scale cannot affect the offset.
+    local screenAnchor = CreateFrame("Frame", nil, UIParent)
+    screenAnchor:SetWidth(1)
+    screenAnchor:SetHeight(1)
+    local function place(x, y)
+        local scale = UIParent:GetEffectiveScale()
+        local screen = WorldFrame or UIParent
+        local screenScale = screen:GetEffectiveScale()
+        local left = (screen:GetLeft() or 0) * screenScale - (UIParent:GetLeft() or 0) * scale
+        local bottom = (screen:GetBottom() or 0) * screenScale - (UIParent:GetBottom() or 0) * scale
+        local iconScale = icon:GetEffectiveScale()
+        local halfWidth = icon:GetWidth() * iconScale / 2
+        local halfHeight = icon:GetHeight() * iconScale / 2
+        local right = left + screen:GetWidth() * screenScale
+        local top = bottom + screen:GetHeight() * screenScale
+        x = math.max(left + halfWidth, math.min(right - halfWidth, x))
+        y = math.max(bottom + halfHeight, math.min(top - halfHeight, y))
+        screenAnchor:ClearAllPoints()
+        screenAnchor:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
         icon:ClearAllPoints()
-        icon:SetPoint("CENTER", Minimap, "CENTER", 78 * cos(angle), 78 * sin(angle))
+        icon:SetPoint("CENTER", screenAnchor, "CENTER", 0, 0)
+        return x, y
     end
+
+    local saved = M.db.minimapPosition
+    if saved and type(saved.x) == "number" and type(saved.y) == "number" then
+        if saved.pixels then
+            place(saved.x, saved.y)
+        else
+            local scale = UIParent:GetEffectiveScale()
+            place(saved.x * UIParent:GetWidth() * scale, saved.y * UIParent:GetHeight() * scale)
+        end
+    else
+        icon:SetPoint("TOP", Minimap, "BOTTOM", 0, -7)
+    end
+
+    local offsetX, offsetY
+    local function hasOwnAnchor()
+        local _, parent = icon:GetPoint(1)
+        return icon:GetParent() == Minimap and (parent == screenAnchor or parent == Minimap)
+    end
+
+    local function updatePosition()
+        if not hasOwnAnchor() then return end
+        local x, y = GetCursorPosition()
+        return place(x + offsetX, y + offsetY)
+    end
+
     icon:RegisterForClicks("LeftButtonUp")
     icon:RegisterForDrag("LeftButton")
     icon:SetScript("OnClick", function() M.toggleWindow() end)
     icon:SetScript("OnDragStart", function()
-        icon:SetScript("OnUpdate", function()
-            local x, y = GetCursorPosition()
-            local centerX, centerY = Minimap:GetCenter()
-            local scale = Minimap:GetEffectiveScale()
-            if centerX and centerY then
-                M.db.minimapAngle = atan2(y / scale - centerY, x / scale - centerX)
-                position()
-            end
-        end)
+        if not hasOwnAnchor() then return end
+        local centerX, centerY = icon:GetCenter()
+        if not centerX or not centerY then return end
+        local x, y = GetCursorPosition()
+        local iconScale, rootScale = icon:GetEffectiveScale(), UIParent:GetEffectiveScale()
+        offsetX = centerX * iconScale - (UIParent:GetLeft() or 0) * rootScale - x
+        offsetY = centerY * iconScale - (UIParent:GetBottom() or 0) * rootScale - y
+        icon:SetScript("OnUpdate", updatePosition)
     end)
-    icon:SetScript("OnDragStop", function() icon:SetScript("OnUpdate", nil) end)
+    icon:SetScript("OnDragStop", function()
+        icon:SetScript("OnUpdate", nil)
+        if offsetX and hasOwnAnchor() then
+            local x, y = updatePosition()
+            M.db.minimapPosition = { x = x, y = y, pixels = true }
+        end
+        offsetX, offsetY = nil, nil
+    end)
     icon:SetScript("OnEnter", function()
         GameTooltip:SetOwner(icon, "ANCHOR_LEFT")
         GameTooltip:SetText("Mail Item Log")
@@ -82,7 +131,6 @@ function M.addMinimapIcon()
         GameTooltip:Show()
     end)
     icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    position()
 end
 
 function M.stamp(timestamp)
