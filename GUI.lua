@@ -6,6 +6,7 @@ M.tabState = {
     shared = { sort = "name", ascending = true, filters = {} },
     characters = { sort = "name", ascending = true, filters = {} },
     rts = { sort = "timestamp", ascending = false, filters = {} },
+    transfer = { filters = {} },
 }
 local openingTabs = {
     { "last", "Last used tab" },
@@ -13,6 +14,7 @@ local openingTabs = {
     { "inbox", "Inbox Items" },
     { "shared", "Shared Inbox" },
     { "rts", "RTS" },
+    { "transfer", "Transfer" },
     { "characters", "My Characters" },
 }
 local filterFields = {
@@ -259,8 +261,14 @@ local function buildWindow()
     frame.rtsTab = M.button(frame, "RTS", 110, 24, 355, -46, function()
         selectTab("rts")
     end)
+    if M.buildTransferControls then
+        frame.transferTab = M.button(frame, "Transfer", 110, 24, 468, -46, function()
+            selectTab("transfer")
+        end)
+        M.buildTransferControls(frame)
+    end
     if M.characterModuleLoaded then
-        frame.characterTab = M.button(frame, "My Characters", 121, 24, 468, -46, function()
+        frame.characterTab = M.button(frame, "My Characters", 121, 24, frame.transferTab and 581 or 468, -46, function()
             selectTab("characters")
         end)
         M.buildCharacterControls(frame)
@@ -268,8 +276,7 @@ local function buildWindow()
     M.buildRTSControls(frame)
     local menu = CreateFrame("Frame", nil, frame)
     menu:SetWidth(170)
-    menu:SetHeight(M.characterModuleLoaded and 168 or 142)
-    menu:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -17, -71)
+
     menu:SetFrameLevel(frame:GetFrameLevel() + 12)
     menu:EnableMouse(true)
     menu:SetBackdrop({
@@ -280,13 +287,16 @@ local function buildWindow()
     menu:SetBackdropColor(0.06, 0.06, 0.08, 1)
     menu:Hide()
     frame:SetScript("OnHide", function() menu:Hide() end)
-    local opener = M.button(frame, "", 170, 24, 638, -46, function()
+    local opener = M.button(frame, "", 170, 24, 615, -15, function()
         if menu:IsShown() then menu:Hide() else menu:Show() end
     end)
-    for index, option in ipairs(openingTabs) do
+    menu:SetPoint("TOPRIGHT", opener, "BOTTOMRIGHT", 0, -1)
+    local optionCount = 0
+    for _, option in ipairs(openingTabs) do
         local key, title = option[1], option[2]
-        if key ~= "characters" or M.characterModuleLoaded then
-            M.button(menu, title, 152, 22, 9, -8 - (index - 1) * 26, function()
+        if (key ~= "characters" or M.characterModuleLoaded) and (key ~= "transfer" or frame.transferTab) then
+            optionCount = optionCount + 1
+            M.button(menu, title, 152, 22, 9, -8 - (optionCount - 1) * 26, function()
                 M.db.openingTab = key
                 opener:SetText("Open on: " .. title)
                 menu:Hide()
@@ -294,16 +304,20 @@ local function buildWindow()
             if M.db.openingTab == key then opener:SetText("Open on: " .. title) end
         end
     end
+    menu:SetHeight(12 + optionCount * 26)
     M.buildSharedControls(frame)
     M.buildInboxControls(frame)
-    frame.status = M.label(frame, "GameFontHighlightSmall", 21, -81)
+    local list = CreateFrame("Frame", nil, frame)
+    list:SetAllPoints(frame)
+    frame.itemList = list
+    frame.status = M.label(list, "GameFontHighlightSmall", 21, -81)
     frame.sharedOwner = M.label(frame, "GameFontNormal", 183, -144)
     frame.filterBoxes = {}
     for index, filter in ipairs(filterFields) do
         local field = filter[1]
         local x = 21 + (index - 1) * 210
-        M.label(frame, "GameFontNormalSmall", x, -115):SetText(filter[2])
-        local box = CreateFrame("EditBox", "MailItemLogFilter" .. index, frame, "InputBoxTemplate")
+        M.label(list, "GameFontNormalSmall", x, -115):SetText(filter[2])
+        local box = CreateFrame("EditBox", "MailItemLogFilter" .. index, list, "InputBoxTemplate")
         box:SetPoint("TOPLEFT", frame, "TOPLEFT", x + 44, -107)
         box:SetWidth(151)
         box:SetHeight(22)
@@ -320,15 +334,16 @@ local function buildWindow()
         box:SetScript("OnEscapePressed", function() box:ClearFocus() end)
         frame.filterBoxes[field] = box
     end
-    M.button(frame, "Clear filters", 97, 22, 660, -107, function()
+    M.button(list, "Clear filters", 97, 22, 660, -107, function()
         M.tabState[M.view].filters = {}
         selectTab(M.view)
     end)
     frame.headings = {}
     for index = 1, table.getn(M.rtsColumns) do
         local columnIndex = index
-        frame.headings[index] = M.button(frame, "", 100, 23, 16, -170, function()
-            local column = columnsByTab[M.view][columnIndex]
+        frame.headings[index] = M.button(list, "", 100, 23, 16, -170, function()
+            local current = columnsByTab[M.view]
+            local column = current and current[columnIndex]
             if not column then return end
             local field = column[1]
             local state = M.tabState[M.view]
@@ -346,23 +361,23 @@ local function buildWindow()
     frame.itemIcons = {}
     frame.itemHover = {}
     for index = 1, M.PAGE_SIZE do
-        local row = frame:CreateTexture(nil, "BACKGROUND")
+        local row = list:CreateTexture(nil, "BACKGROUND")
         row:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -196 - (index - 1) * 23)
         row:SetWidth(773)
         row:SetHeight(23)
         row:SetTexture(1, 1, 1, 0.045 * (index - 2 * math.floor(index / 2)))
         local cells = {}
         for col = 1, table.getn(M.rtsColumns) do
-            cells[col] = M.label(frame, "GameFontHighlight", 21, -201 - (index - 1) * 23)
+            cells[col] = M.label(list, "GameFontHighlight", 21, -201 - (index - 1) * 23)
             cells[col]:SetHeight(16)
         end
         frame.rows[index] = cells
-        local icon = frame:CreateTexture(nil, "ARTWORK")
+        local icon = list:CreateTexture(nil, "ARTWORK")
         icon:SetWidth(16)
         icon:SetHeight(16)
         icon:Hide()
         frame.itemIcons[index] = icon
-        local hover = CreateFrame("Frame", nil, frame)
+        local hover = CreateFrame("Frame", nil, list)
         hover:EnableMouse(true)
         hover:SetHeight(23)
         hover:SetScript("OnEnter", function() showItemTooltip(hover) end)
@@ -371,15 +386,15 @@ local function buildWindow()
         hover:Hide()
         frame.itemHover[index] = hover
     end
-    frame.previous = M.button(frame, "Previous", 90, 23, 16, -487, function()
+    frame.previous = M.button(list, "Previous", 90, 23, 16, -487, function()
         M.page = M.page - 1
         M.redraw()
     end)
-    frame.next = M.button(frame, "Next", 90, 23, 112, -487, function()
+    frame.next = M.button(list, "Next", 90, 23, 112, -487, function()
         M.page = M.page + 1
         M.redraw()
     end)
-    frame.pageLabel = M.label(frame, "GameFontHighlight", 218, -493)
+    frame.pageLabel = M.label(list, "GameFontHighlight", 218, -493)
     return frame
 end
 
@@ -437,6 +452,18 @@ M.redraw = function()
         window.sharedOwner:Hide()
     end
     if M.view ~= "inbox" then window.chooseInbox:Hide() end
+    if window.transferTab then
+        local transferShown = M.view == "transfer"
+        M.enable(window.transferTab, not transferShown)
+        if transferShown then
+            window.itemList:Hide()
+            window.transferPanel:Show()
+            M.redrawTransferControls(window.transferPanel)
+            return
+        end
+        window.transferPanel:Hide()
+    end
+    window.itemList:Show()
     if M.view == "sent" then
         items, status = M.db.sent, "Successful sends | Last 30 days"
     elseif M.view == "rts" then

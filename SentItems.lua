@@ -10,6 +10,7 @@ M.sentColumns = {
 function M.installSendHook()
     local originalSendMail = SendMail
     SendMail = function(recipient, subject, body)
+        if M.canSendDuringForward and not M.canSendDuringForward() then return end
         if M.mailboxOpen and not M.pending and recipient and recipient ~= "" and subject and subject ~= "" then
             local name, count, icon, quality = M.itemDetails(GetSendMailItem())
             local hasAttachment = name and type(count) == "number" and count > 0
@@ -32,6 +33,7 @@ function M.installSendHook()
                 end
             end
         end
+        if M.mailboxOpen then M.sendInProgress = true end
         return originalSendMail(recipient, subject, body)
     end
 end

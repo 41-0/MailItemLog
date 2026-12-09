@@ -43,6 +43,7 @@ events:SetScript("OnEvent", function()
                 DEFAULT_CHAT_FRAME:AddMessage("Mail Item Log: My Characters did not load. Close WoW, check that MyCharacters.lua is installed, then restart the client.")
             end
         end
+        if not M.buildTransferControls then M.tabState.transfer = nil end
         if not M.tabState[db.openingTab] then db.openingTab = "last" end
         if not M.tabState[db.lastTab] then db.lastTab = "sent" end
         db.sent = db.sent or {}
@@ -72,9 +73,10 @@ events:SetScript("OnEvent", function()
             rts.mailboxOpenedAt = GetTime()
             rts.firstInboxUpdateAt = nil
             mailboxFailed = nil
-            M.pending = nil
+            M.pending, M.sendInProgress = nil, nil
             rts.inboxReady, rts.autoBlocked = nil, nil
         elseif event == "MAIL_CLOSED" then
+            if M.closeForward then M.closeForward() end
             M.mailboxOpen = false
             M.cancelInboxScan()
             if rts.returning then M.stopRTSReturn("RTS stopped: mailbox closed.") end
@@ -84,12 +86,17 @@ events:SetScript("OnEvent", function()
         elseif event == "MAIL_INBOX_UPDATE" and M.mailboxOpen and not mailboxFailed then
             rts.firstInboxUpdateAt = rts.firstInboxUpdateAt or GetTime()
             M.scheduleInboxScan()
+            if M.forwardInboxUpdate then M.forwardInboxUpdate() end
         elseif event == "MAIL_SEND_SUCCESS" then
+            M.sendInProgress = nil
+            if M.forwardResult then M.forwardResult(true) end
             M.finishSend()
         elseif event == "MAIL_FAILED" then
+            M.sendInProgress = nil
             local wasSending = M.pending
             M.pending = nil
-            if not wasSending then M.noteRTSFailure() end
+            local forwarded = M.forwardResult and (M.forwardResult(false) or M.forwardTakeFailed())
+            if not wasSending and not forwarded then M.noteRTSFailure() end
         elseif event == "PLAYER_LOGOUT" then
             M.prune(time())
         end
@@ -116,6 +123,13 @@ events:SetScript("OnUpdate", function()
             reportFailure("mailbox scan paused", message)
         end
     end
+    if M.pumpForward and not reportedFailures["forward"] then
+        local ok, message = pcall(M.pumpForward, GetTime())
+        if not ok then
+            M.closeForward()
+            reportFailure("forward", message)
+        end
+    end
     if M.characterModuleLoaded then M.pumpCharacters(GetTime()) end
     if elapsed >= 60 then
         elapsed = 0
@@ -129,3 +143,8 @@ SlashCmdList["MAILITEMLOG"] = M.toggleWindow
 
 SLASH_MAILITEMLOGRTSTIMING1 = "/milrtstime"
 SlashCmdList["MAILITEMLOGRTSTIMING"] = M.toggleRTSTiming
+
+if M.forwardCommand then
+    SLASH_MAILITEMLOGSENDTO1 = "/milsendto"
+    SlashCmdList["MAILITEMLOGSENDTO"] = M.forwardCommand
+end

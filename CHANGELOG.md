@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.19
+
+- Kept Transfer button feedback in the interface, with a chat summary for bulk friend authorization.
+
+## 0.8.18
+
+- Added pending and failed transfer lists, separate allowed and successful transfer windows, and bulk friend authorization.
+
+## 0.8.17
+
+- Added a Transfer tab for auto-forwarding and allowed characters.
+- Moved the Open on selector to the title row.
+
+## 0.8.16
+
+- Added opt-in SENDTO mail forwarding with a character allowlist, attachment checks, and manual recovery.
+
 ## 0.8.15
 
 - Kept the minimap icon inside the screen when dragging or restoring its saved position.

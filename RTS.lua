@@ -181,6 +181,7 @@ local function showTiming(batch)
 end
 
 function M.startRTSReturn(manual)
+    if M.forwardBusy and M.forwardBusy() then return end
     if not M.mailboxOpen or M.rts.returning then return end
     local now = GetTime()
     M.rts.returning = { manual = manual, nextAt = now, done = 0, startedAt = now,

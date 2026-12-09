@@ -65,3 +65,34 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and [LICENSE](LICENSE) for 
 **My Characters** displays records from characters on the same realm across accounts using the same client folder. Open a carried bag outside combat to record all carried bags and money. Opening a mailbox records the loaded inbox. **Changes** keeps the latest 200 item or coin changes per character, with timestamps. The first bag scan establishes a baseline.
 
 My Characters displays the inbox count against the target server's 100-mail limit. It uses the total reported by the client when available, or the loaded count otherwise. The shared file is local to the client installation.
+
+## SENDTO forwarding
+
+On the character receiving the requests, open the **Transfer** tab and add
+your sender and recipient characters in the **Allowed characters** window.
+**Allow all friends** adds the current friend list (including offline entries)
+to the same allowlist for both senders and recipients. Click
+**Auto-forward: Off** to turn forwarding on for this character.
+The feature is off by default. The equivalent slash commands
+(`/milsendto allow Name` and `/milsendto on`) are still available.
+Send a mail with subject `SENDTO RecipientName` and open the forwarding
+character's mailbox. Use a different body for each request. Requests with
+the same sender, subject, and body are treated as duplicates.
+
+The new mail uses the original body and the subject `Forwarded mail`.
+Mail containing gold or COD is skipped. Attachments require item links
+on both sides and an unambiguous increase in a single bag stack.
+The addon checks the full link and quantity before sending.
+Leave the cursor and the outgoing draft empty before opening the mailbox.
+
+If receipt is rejected and the attachment is still in the inbox, reopen the
+mailbox to try again. If sending fails and the original draft is still
+verifiable in the open mailbox, `/milsendto retry` retries it.
+After closing the mailbox or losing confirmation, use `/milsendto` to
+check the pending status. Inspect the mailbox, bags and destination manually.
+Once handled, `/milsendto resolve` clears the pending entry without resending.
+Use `/milsendto off` to disable forwarding.
+
+The Transfer tab lists pending requests and the latest 100 failures. The
+**Successful transfers** window lists the latest 100 confirmed sends. History
+is recorded from version 0.8.18 onward.
