@@ -76,7 +76,10 @@ to the same allowlist for both senders and recipients. Click
 The feature is off by default. The equivalent slash commands
 (`/milsendto allow Name` and `/milsendto on`) are still available.
 Send a mail with subject `SENDTO RecipientName` and open the forwarding
-character's mailbox. Use a different body for each request. Requests with
+character's mailbox. Numeric suffixes added by bulk mail addons are accepted,
+including `SENDTO RecipientName (2) [1/3]` and multiple consecutive suffixes.
+Both parentheses and brackets support a number or a fraction. Use a different
+body or numbered subject for each request. Requests with
 the same sender, subject, and body are treated as duplicates.
 
 The new mail uses the original body and the subject `Forwarded mail`.

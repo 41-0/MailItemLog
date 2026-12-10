@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.20
+
+- Recognize consecutive numeric SENDTO subject suffixes from bulk mail addons.
+
 ## 0.8.19
 
 - Kept Transfer button feedback in the interface, with a chat summary for bulk friend authorization.

@@ -176,12 +176,28 @@ function M.closeForward()
     scanAt, receiptBlocked = nil, nil
 end
 
+local function transferRecipient(subject)
+    local _, _, recipient, suffix = string.find(subject or "", "^SENDTO%s+(%a+)(.*)$")
+    if not recipient then return end
+
+    -- Bulk mail addons can append more than one numeric suffix.
+    while string.find(suffix, "%S") do
+        local _, last = string.find(suffix, "^%s*%(%s*%d+%s*%)")
+        if not last then _, last = string.find(suffix, "^%s*%[%s*%d+%s*%]") end
+        if not last then _, last = string.find(suffix, "^%s*%(%s*%d+%s*/%s*%d+%s*%)") end
+        if not last then _, last = string.find(suffix, "^%s*%[%s*%d+%s*/%s*%d+%s*%]") end
+        if not last then return end
+        suffix = string.sub(suffix, last + 1)
+    end
+    return recipient
+end
+
 local function start(config)
     if not emptyDraft() or CursorHasItem() then return end
     local total = GetInboxNumItems()
     for index = 1, total do
         local _, _, sender, subject, money, cod, _, hasItem, _, returned, _, _, gm = GetInboxHeaderInfo(index)
-        local _, _, recipient = string.find(subject or "", "^SENDTO%s+(%a+)%s*$")
+        local recipient = transferRecipient(subject)
         if sender and recipient and string.lower(recipient) ~= string.lower(M.characterName)
             and config.names[string.lower(sender)] and config.names[string.lower(recipient)]
             and (money or 0) == 0 and (cod or 0) == 0
