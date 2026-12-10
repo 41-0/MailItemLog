@@ -21,6 +21,10 @@ local function settings()
     return config
 end
 
+local function namesAllowed(config, sender, recipient)
+    return config.allowEveryone or (config.names[string.lower(sender)] and config.names[string.lower(recipient)])
+end
+
 local function removeFailure(config, key)
     for index = table.getn(config.failures), 1, -1 do
         if config.failures[index].key == key then table.remove(config.failures, index) end
@@ -114,8 +118,7 @@ end
 
 local function send(job)
     local config = settings()
-    if not config.enabled or not config.names[string.lower(job.sender)]
-        or not config.names[string.lower(job.recipient)] then
+    if not config.enabled or not namesAllowed(config, job.sender, job.recipient) then
         hold("Forwarding or one of the names is no longer allowed.")
         return
     end
@@ -199,7 +202,7 @@ local function start(config)
         local _, _, sender, subject, money, cod, _, hasItem, _, returned, _, _, gm = GetInboxHeaderInfo(index)
         local recipient = transferRecipient(subject)
         if sender and recipient and string.lower(recipient) ~= string.lower(M.characterName)
-            and config.names[string.lower(sender)] and config.names[string.lower(recipient)]
+            and namesAllowed(config, sender, recipient)
             and (money or 0) == 0 and (cod or 0) == 0
             and (not returned or returned == 0) and (not gm or gm == 0) then
             local body = GetInboxText(index)
@@ -327,8 +330,7 @@ local function forwardCommand(message, quiet)
         if not quiet then say(name .. (config.names[key] and " allowed." or " removed.")) end
     elseif command == "retry" then
         if active and active.phase == "retry" and M.mailboxOpen and not M.sendInProgress
-            and config.enabled and config.names[string.lower(active.recipient)]
-            and config.names[string.lower(active.sender)] and not CursorHasItem() then
+            and config.enabled and namesAllowed(config, active.sender, active.recipient) and not CursorHasItem() then
             send(active)
         else
             say("No verified draft to retry. Check the inbox and bags.")
@@ -381,7 +383,7 @@ end
 
 local function buildAllowed(panel)
     M.label(panel, "GameFontHighlightSmall", 21, -49):SetText(
-        "Both the sender and recipient must be listed.")
+        "When Allow everyone is off, both the sender and recipient must be listed.")
     local input = CreateFrame("EditBox", "MailItemLogTransferName", panel, "InputBoxTemplate")
     input:SetPoint("TOPLEFT", panel, "TOPLEFT", 26, -76)
     input:SetWidth(170)
@@ -543,12 +545,18 @@ function M.buildTransferControls(frame)
         end
         say("Added " .. added .. " friend(s) to allowed characters.")
     end)
-    M.button(panel, "Allowed characters", 148, 24, 321, -80, function()
+    panel.allowEveryone = M.button(panel, "", 140, 24, 321, -80, function()
+        local config = settings()
+        config.allowEveryone = not config.allowEveryone
+        if config.allowEveryone and config.enabled and M.mailboxOpen then scanAt = GetTime() + 0.5 end
+        M.redraw()
+    end)
+    M.button(panel, "Allowed characters", 148, 24, 469, -80, function()
         success:Hide()
         allowed:Show()
         M.redraw()
     end)
-    M.button(panel, "Successful transfers", 152, 24, 477, -80, function()
+    M.button(panel, "Successful transfers", 152, 24, 625, -80, function()
         allowed:Hide()
         success:Show()
         M.redraw()
@@ -562,6 +570,7 @@ end
 function M.redrawTransferControls(panel)
     local config = settings()
     panel.toggle:SetText(config.enabled and "Auto-forward: On" or "Auto-forward: Off")
+    panel.allowEveryone:SetText(config.allowEveryone and "Allow everyone: On" or "Allow everyone: Off")
     local entries = {}
     if config.pending then table.insert(entries, config.pending) end
     for _, entry in ipairs(config.failures) do

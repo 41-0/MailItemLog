@@ -71,7 +71,9 @@ My Characters displays the inbox count against the target server's 100-mail limi
 On the character receiving the requests, open the **Transfer** tab and add
 your sender and recipient characters in the **Allowed characters** window.
 **Allow all friends** adds the current friend list (including offline entries)
-to the same allowlist for both senders and recipients. Click
+to the same allowlist for both senders and recipients. **Allow everyone**
+bypasses both name checks when enabled (off by default). Any sender can then
+request forwarding to any recipient, subject to the usual mail checks. Click
 **Auto-forward: Off** to turn forwarding on for this character.
 The feature is off by default. The equivalent slash commands
 (`/milsendto allow Name` and `/milsendto on`) are still available.

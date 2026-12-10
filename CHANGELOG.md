@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.21
+
+- Added an optional Allow everyone toggle for SENDTO forwarding.
+
 ## 0.8.20
 
 - Recognize consecutive numeric SENDTO subject suffixes from bulk mail addons.
