@@ -101,3 +101,29 @@ Use `/milsendto off` to disable forwarding.
 The Transfer tab lists pending requests and the latest 100 failures. The
 **Successful transfers** window lists the latest 100 confirmed sends. History
 is recorded from version 0.8.18 onward.
+
+## Inbox-full alerts
+
+MIL joins the dedicated `MILInboxAlerts` chat channel when you log in.
+When a send fails with an explicit recipient mailbox-full message, MIL
+publishes the character name and report time. Online MIL clients on the
+same reachable channel can display a notice for their current character
+or a character in My Characters. Drag the notice to move it. Its position
+is saved, and notices are deferred until combat ends. The card closes after
+ten visible seconds, while the main window title displays the warning until
+the mailbox is confirmed clear. Multiple warnings rotate every four seconds.
+Alerts are advisory and do not include
+mail subjects, item information or bodies.
+
+Relay reports expire after 24 hours. Each client keeps at most 100 third-party
+records per realm, plus unresolved alerts and clearance records for its own characters. Reports are shared via Nampower's local file APIs when available.
+At login MIL queries only names belonging to the client. Relays respond
+only to these queries, wait a randomized delay, suppress redundant replies,
+and send at most one relay response per 10 seconds. Ordinary outbound
+packets are spaced at least two seconds apart. Repeat full reports for
+the same character are suppressed for five minutes. A verified inbox
+with available space clears the report.
+
+A client with the report must be online at the time of the query for an
+offline recipient to receive a relayed report. Channel availability and
+the server's exact error messages depend on the client and server.

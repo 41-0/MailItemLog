@@ -244,7 +244,12 @@ local function buildWindow()
     frame:Hide()
     table.insert(UISpecialFrames, "MailItemLogWindow")
 
-    M.label(frame, "GameFontNormalLarge", 21, -19):SetText("Mail Item Log")
+    local title = M.label(frame, "GameFontNormalLarge", 21, -19)
+    title:SetText("Mail Item Log")
+    frame.inboxAlertTitle = M.label(frame, "GameFontHighlight", 174, -21)
+    frame.inboxAlertTitle:SetWidth(430)
+    frame.inboxAlertTitle:SetHeight(16)
+    frame.inboxAlertTitle:SetTextColor(1, 0.45, 0.2)
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -5)
     close:SetScript("OnClick", function() frame:Hide() end)
@@ -402,9 +407,15 @@ function M.enable(control, active)
     if active then control:Enable() else control:Disable() end
 end
 
+function M.updateInboxAlertTitle()
+    if not window or not window:IsShown() then return end
+    window.inboxAlertTitle:SetText(M.inboxAlertTitleText and M.inboxAlertTitleText() or "")
+end
+
 M.redraw = function()
     if not window or not window:IsShown() then return end
 
+    M.updateInboxAlertTitle()
     local now = time()
     local items, status, inboxRecipient
     local columns = columnsByTab[M.view]

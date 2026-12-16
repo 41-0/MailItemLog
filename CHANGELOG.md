@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.24
+
+- Dismissed inbox-full cards after ten visible seconds and kept title-bar warnings until the mailbox is confirmed clear.
+
+## 0.8.23
+
+- Made inbox-full notices draggable with a saved position and deferred them during combat.
+
+## 0.8.22
+
+- Added inbox-full alerts for online characters and bounded, on-demand relay through a dedicated chat channel.
+
 ## 0.8.21
 
 - Added an optional Allow everyone toggle for SENDTO forwarding.

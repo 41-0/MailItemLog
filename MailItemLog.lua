@@ -32,6 +32,9 @@ events:RegisterEvent("MAIL_CLOSED")
 events:RegisterEvent("MAIL_INBOX_UPDATE")
 events:RegisterEvent("MAIL_SEND_SUCCESS")
 events:RegisterEvent("MAIL_FAILED")
+events:RegisterEvent("UI_ERROR_MESSAGE")
+events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:RegisterEvent("CHAT_MSG_CHANNEL")
 events:SetScript("OnEvent", function()
     if event == "PLAYER_LOGIN" then
         MailItemLogDB = MailItemLogDB or {}
@@ -56,18 +59,25 @@ events:SetScript("OnEvent", function()
         M.addMinimapIcon()
         M.initializeSharing()
         if M.characterModuleLoaded then M.initializeCharacters() end
+        if M.initializeInboxAlerts then M.initializeInboxAlerts() end
     elseif M.db then
         local rts = M.rts
         if event == "CHAT_MSG_WHISPER" then
             if arg1 then M.receivePacket(arg1, arg2) end
+        elseif event == "CHAT_MSG_CHANNEL" then
+            if M.receiveInboxAlert then M.receiveInboxAlert(arg1, arg2, arg9) end
+        elseif event == "UI_ERROR_MESSAGE" or event == "CHAT_MSG_SYSTEM" then
+            if M.inboxAlertError then M.inboxAlertError(arg1) end
         elseif event == "FRIENDLIST_UPDATE" then
             if M.view == "shared" then M.redraw() end
         elseif event == "BAG_UPDATE" then
             if M.characterModuleLoaded then M.characterBagChanged() end
         elseif event == "PLAYER_REGEN_DISABLED" then
             M.characterCombat = true
+            if M.refreshInboxAlertNotice then M.refreshInboxAlertNotice() end
         elseif event == "PLAYER_REGEN_ENABLED" then
             M.characterCombat = nil
+            if M.refreshInboxAlertNotice then M.refreshInboxAlertNotice() end
         elseif event == "MAIL_SHOW" then
             M.mailboxOpen = true
             rts.mailboxOpenedAt = GetTime()
@@ -77,6 +87,7 @@ events:SetScript("OnEvent", function()
             rts.inboxReady, rts.autoBlocked = nil, nil
         elseif event == "MAIL_CLOSED" then
             if M.closeForward then M.closeForward() end
+            if M.resetInboxAlertSend then M.resetInboxAlertSend() end
             M.mailboxOpen = false
             M.cancelInboxScan()
             if rts.returning then M.stopRTSReturn("RTS stopped: mailbox closed.") end
@@ -88,16 +99,20 @@ events:SetScript("OnEvent", function()
             M.scheduleInboxScan()
             if M.forwardInboxUpdate then M.forwardInboxUpdate() end
         elseif event == "MAIL_SEND_SUCCESS" then
+            if M.inboxAlertSendResult then M.inboxAlertSendResult(true) end
             M.sendInProgress = nil
             if M.forwardResult then M.forwardResult(true) end
             M.finishSend()
         elseif event == "MAIL_FAILED" then
+            if M.inboxAlertError then M.inboxAlertError(arg1) end
+            if M.inboxAlertSendResult then M.inboxAlertSendResult(false) end
             M.sendInProgress = nil
             local wasSending = M.pending
             M.pending = nil
             local forwarded = M.forwardResult and (M.forwardResult(false) or M.forwardTakeFailed())
             if not wasSending and not forwarded then M.noteRTSFailure() end
         elseif event == "PLAYER_LOGOUT" then
+            if M.saveInboxAlerts then M.saveInboxAlerts() end
             M.prune(time())
         end
     end
@@ -131,6 +146,10 @@ events:SetScript("OnUpdate", function()
         end
     end
     if M.characterModuleLoaded then M.pumpCharacters(GetTime()) end
+    if M.pumpInboxAlerts and not reportedFailures["inbox alerts"] then
+        local ok, message = pcall(M.pumpInboxAlerts, GetTime())
+        if not ok then reportFailure("inbox alerts", message) end
+    end
     if elapsed >= 60 then
         elapsed = 0
         M.prune(time())

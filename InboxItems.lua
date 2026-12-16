@@ -105,6 +105,7 @@ function M.pumpInbox(now)
     if not job.rtsOnly then
         M.db.inboxes[M.characterKey] = { timestamp = job.timestamp, items = job.items }
         if M.characterModuleLoaded then M.recordCharacterInbox(job) end
+        if M.observeInboxAlert then M.observeInboxAlert(job) end
     end
     M.finishRTSScan(job, now)
     if not job.rtsOnly and (M.view == "inbox" or M.view == "rts") then M.redraw() end

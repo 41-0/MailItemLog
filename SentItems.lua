@@ -33,7 +33,10 @@ function M.installSendHook()
                 end
             end
         end
-        if M.mailboxOpen then M.sendInProgress = true end
+        if M.mailboxOpen then
+            if not M.sendInProgress and M.noteInboxAlertSend then M.noteInboxAlertSend(recipient) end
+            M.sendInProgress = true
+        end
         return originalSendMail(recipient, subject, body)
     end
 end
