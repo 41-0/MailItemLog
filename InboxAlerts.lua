@@ -4,6 +4,7 @@ local CHANNEL = "MILInboxAlerts"
 local PREFIX = "MILA1"
 local TTL = 24 * 60 * 60
 local NOTICE_DURATION = 10
+local REPORT_COOLDOWN = 30
 local LIMIT = 100
 local MAX_QUEUE = 24
 local cache, own, shown = {}, {}, {}
@@ -121,7 +122,7 @@ local function buildCard()
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -3, -3)
     close:SetScript("OnClick", function()
-        if frame.target then shown[frame.target] = true end
+        if frame.target and cache[frame.target] then shown[frame.target] = cache[frame.target].at end
         frame:Hide()
         frame.target, frame.visibleAt, frame.remaining = nil, nil, nil
     end)
@@ -158,14 +159,26 @@ function M.inboxAlertTitleText()
     return message
 end
 
+local function inCombat()
+    local combat = UnitAffectingCombat and UnitAffectingCombat("player")
+    return M.characterCombat or (combat and combat ~= 0)
+end
+
+function M.shouldFlashInboxAlert()
+    if inCombat() then return false end
+    for name in pairs(own) do
+        if M.inboxFullReported(name) then return true end
+    end
+    return false
+end
+
 local function showAlerts()
     local now = GetTime()
     if card and card.target and not M.inboxFullReported(card.target) then
         card:Hide()
         card.target, card.visibleAt, card.remaining = nil, nil, nil
     end
-    local combat = UnitAffectingCombat and UnitAffectingCombat("player")
-    if M.characterCombat or (combat and combat ~= 0) then
+    if inCombat() then
         if card and card:IsShown() then
             card.remaining = math.max(0, card.remaining - (now - card.visibleAt))
             card.visibleAt = nil
@@ -181,12 +194,12 @@ local function showAlerts()
             card:Show()
             return
         end
-        shown[card.target] = true
+        if cache[card.target] then shown[card.target] = cache[card.target].at end
         card:Hide()
         card.target, card.visibleAt, card.remaining = nil, nil, nil
     end
     for name, display in pairs(own) do
-        if not shown[name] and M.inboxFullReported(name) then
+        if M.inboxFullReported(name) and shown[name] ~= cache[name].at then
             card = card or buildCard()
             card.target = name
             card.remaining, card.visibleAt = NOTICE_DURATION, now
@@ -198,6 +211,13 @@ local function showAlerts()
 end
 
 function M.refreshInboxAlertNotice()
+    showAlerts()
+end
+
+function M.replayInboxAlerts()
+    for name in pairs(own) do
+        if M.inboxFullReported(name) then shown[name] = nil end
+    end
     showAlerts()
 end
 
@@ -239,7 +259,7 @@ end
 local function reportFull(name)
     refreshOwn()
     local previous = cache[name]
-    if previous and previous.state == "F" and time() - previous.at < 300 then
+    if previous and previous.state == "F" and time() - previous.at < REPORT_COOLDOWN then
         showAlerts()
         return
     end
@@ -370,8 +390,6 @@ function M.pumpInboxAlerts(now)
     nextTick = now + 0.5
     if attempt and ((attempt.failed and now - attempt.failed > 2) or now - attempt.at > 30) then attempt = nil end
     if saveAt and now >= saveAt then M.saveInboxAlerts() end
-    showAlerts()
-    if M.updateInboxAlertTitle then M.updateInboxAlertTitle() end
     if joinAt and now >= joinAt then
         joinAt = nil
         if not channelId() and type(JoinChannelByName) == "function" then

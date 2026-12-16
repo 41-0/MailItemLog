@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.26
+
+- Flashed the minimap icon for unresolved inbox-full alerts, pausing in combat.
+
+## 0.8.25
+
+- Re-arm inbox-full cards for fresh reports and allow replaying active warnings with /milalerts.
+- Separated notification refresh from network maintenance and shortened repeated-report suppression.
+
 ## 0.8.24
 
 - Dismissed inbox-full cards after ten visible seconds and kept title-bar warnings until the mailbox is confirmed clear.

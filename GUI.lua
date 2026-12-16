@@ -52,6 +52,11 @@ function M.addMinimapIcon()
     art:SetHeight(19)
     art:SetPoint("CENTER", icon, "CENTER", -1, 0)
     art:SetTexture("Interface\\Icons\\INV_Letter_15")
+    function M.updateInboxAlertIcon()
+        local flash = M.shouldFlashInboxAlert and M.shouldFlashInboxAlert()
+        local alpha = flash and math.mod(math.floor(GetTime() * 2), 2) == 1 and 0.25 or 1
+        art:SetAlpha(alpha)
+    end
     local border = icon:CreateTexture(nil, "OVERLAY")
     border:SetWidth(53)
     border:SetHeight(53)

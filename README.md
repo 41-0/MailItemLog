@@ -112,6 +112,8 @@ or a character in My Characters. Drag the notice to move it. Its position
 is saved, and notices are deferred until combat ends. The card closes after
 ten visible seconds, while the main window title displays the warning until
 the mailbox is confirmed clear. Multiple warnings rotate every four seconds.
+The minimap icon flashes while any own-character inbox-full alert is active,
+with flashing paused in combat.
 Alerts are advisory and do not include
 mail subjects, item information or bodies.
 
@@ -121,7 +123,8 @@ At login MIL queries only names belonging to the client. Relays respond
 only to these queries, wait a randomized delay, suppress redundant replies,
 and send at most one relay response per 10 seconds. Ordinary outbound
 packets are spaced at least two seconds apart. Repeat full reports for
-the same character are suppressed for five minutes. A verified inbox
+the same character are suppressed for 30 seconds. A fresh report can show
+a new card. Use `/milalerts` to replay active warnings locally. A verified inbox
 with available space clears the report.
 
 A client with the report must be online at the time of the query for an

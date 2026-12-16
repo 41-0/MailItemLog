@@ -75,9 +75,11 @@ events:SetScript("OnEvent", function()
         elseif event == "PLAYER_REGEN_DISABLED" then
             M.characterCombat = true
             if M.refreshInboxAlertNotice then M.refreshInboxAlertNotice() end
+            if M.updateInboxAlertIcon then M.updateInboxAlertIcon() end
         elseif event == "PLAYER_REGEN_ENABLED" then
             M.characterCombat = nil
             if M.refreshInboxAlertNotice then M.refreshInboxAlertNotice() end
+            if M.updateInboxAlertIcon then M.updateInboxAlertIcon() end
         elseif event == "MAIL_SHOW" then
             M.mailboxOpen = true
             rts.mailboxOpenedAt = GetTime()
@@ -119,6 +121,7 @@ events:SetScript("OnEvent", function()
 end)
 
 local elapsed = 0
+local nextAlertRefresh = 0
 events:SetScript("OnUpdate", function()
     if not M.db then return end
     if type(arg1) == "number" then elapsed = elapsed + arg1 end
@@ -146,6 +149,13 @@ events:SetScript("OnUpdate", function()
         end
     end
     if M.characterModuleLoaded then M.pumpCharacters(GetTime()) end
+    if M.refreshInboxAlertNotice and GetTime() >= nextAlertRefresh then
+        nextAlertRefresh = GetTime() + 0.5
+        local ok, message = pcall(M.refreshInboxAlertNotice)
+        if not ok then reportFailure("inbox alert display", message) end
+        if M.updateInboxAlertTitle then M.updateInboxAlertTitle() end
+        if M.updateInboxAlertIcon then M.updateInboxAlertIcon() end
+    end
     if M.pumpInboxAlerts and not reportedFailures["inbox alerts"] then
         local ok, message = pcall(M.pumpInboxAlerts, GetTime())
         if not ok then reportFailure("inbox alerts", message) end
@@ -166,4 +176,9 @@ SlashCmdList["MAILITEMLOGRTSTIMING"] = M.toggleRTSTiming
 if M.forwardCommand then
     SLASH_MAILITEMLOGSENDTO1 = "/milsendto"
     SlashCmdList["MAILITEMLOGSENDTO"] = M.forwardCommand
+end
+
+if M.replayInboxAlerts then
+    SLASH_MAILITEMLOGALERTS1 = "/milalerts"
+    SlashCmdList["MAILITEMLOGALERTS"] = M.replayInboxAlerts
 end
