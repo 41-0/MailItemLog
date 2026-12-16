@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.27
+
+- Cleared inbox-full warnings immediately on inbox updates below the 100-mail cap, including clients returning a single count.
+
 ## 0.8.26
 
 - Flashed the minimap icon for unresolved inbox-full alerts, pausing in combat.

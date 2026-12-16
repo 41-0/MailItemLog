@@ -96,10 +96,16 @@ events:SetScript("OnEvent", function()
             rts.inboxReady, rts.inboxRefreshDeferred = nil, nil
             rts.mailboxOpenedAt, rts.firstInboxUpdateAt = nil, nil
             if M.view == "inbox" then M.redraw() end
-        elseif event == "MAIL_INBOX_UPDATE" and M.mailboxOpen and not mailboxFailed then
-            rts.firstInboxUpdateAt = rts.firstInboxUpdateAt or GetTime()
-            M.scheduleInboxScan()
-            if M.forwardInboxUpdate then M.forwardInboxUpdate() end
+        elseif event == "MAIL_INBOX_UPDATE" and M.mailboxOpen then
+            if M.observeInboxAlert then
+                local loaded, total = GetInboxNumItems()
+                M.observeInboxAlert({ total = loaded, mailTotal = total })
+            end
+            if not mailboxFailed then
+                rts.firstInboxUpdateAt = rts.firstInboxUpdateAt or GetTime()
+                M.scheduleInboxScan()
+                if M.forwardInboxUpdate then M.forwardInboxUpdate() end
+            end
         elseif event == "MAIL_SEND_SUCCESS" then
             if M.inboxAlertSendResult then M.inboxAlertSendResult(true) end
             M.sendInProgress = nil

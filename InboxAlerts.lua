@@ -309,15 +309,24 @@ end
 function M.observeInboxAlert(job)
     local name = normalized(M.characterName)
     if not name then return end
-    local count = job.mailTotal or job.total
-    if type(count) ~= "number" then return end
-    if count < 100 then
-        -- A loaded page of 50 without a total may be incomplete.
-        if not job.mailTotal and count >= 50 then return end
-        local previous = cache[name]
-        if previous and previous.state == "C" and time() - previous.at < 300 then return end
-        if previous and previous.state == "F" then queueReport(name) end
-        changed(name, "C", time())
+    local loaded, total = job.total, job.mailTotal
+    if type(loaded) ~= "number" or loaded < 0 then return end
+    -- The 1.12 client can return only one count. Prefer a valid total if provided.
+    local count = loaded
+    if type(total) == "number" and total >= loaded then count = total end
+    if count >= 100 then return end
+
+    local previous = cache[name]
+    local now = time()
+    if previous and previous.state == "C" and now - previous.at < 300 then return end
+    local wasFull = previous and previous.state == "F"
+    -- A local inbox observation supersedes a remote report, even with small clock skew.
+    local stamp = previous and math.max(now, previous.at) or now
+    changed(name, "C", stamp)
+    if wasFull then
+        queueReport(name)
+        M.saveInboxAlerts()
+        if M.updateInboxAlertIcon then M.updateInboxAlertIcon() end
     end
 end
 

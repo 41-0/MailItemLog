@@ -124,8 +124,8 @@ only to these queries, wait a randomized delay, suppress redundant replies,
 and send at most one relay response per 10 seconds. Ordinary outbound
 packets are spaced at least two seconds apart. Repeat full reports for
 the same character are suppressed for 30 seconds. A fresh report can show
-a new card. Use `/milalerts` to replay active warnings locally. A verified inbox
-with available space clears the report.
+a new card. Use `/milalerts` to replay active warnings locally. A mailbox update below the 100-mail cap clears the report immediately.
+The server total is used when available, otherwise the client-reported count is used.
 
 A client with the report must be online at the time of the query for an
 offline recipient to receive a relayed report. Channel availability and
