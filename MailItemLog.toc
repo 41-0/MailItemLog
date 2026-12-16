@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: Mail Item Log
 ## Notes: Outgoing attachments and last-seen inbox contents.
-## Version: 0.8.21
+## Version: 0.8.22
 ## SavedVariables: MailItemLogDB
 Core.lua
 SentItems.lua
@@ -11,4 +11,5 @@ RTS.lua
 MyCharacters.lua
 GUI.lua
 Forward.lua
+InboxAlerts.lua
 MailItemLog.lua

@@ -113,6 +113,16 @@ function M.reloadCharacters()
     if latest then records = latest end
 end
 
+function M.alertCharacterNames()
+    local names = { M.characterName }
+    for _, record in pairs(records) do
+        if record.realm == GetRealmName() and record.name ~= M.characterName then
+            table.insert(names, record.name)
+        end
+    end
+    return names
+end
+
 local function queue(snapshot, field)
     pending = pending or {}
     pending[field] = snapshot
@@ -331,7 +341,8 @@ function M.getCharacterTabItems(frame)
         local id = keys[characterOffset + index]
         entry.characterKey = id
         if id then
-            entry:SetText(records[id].name)
+            local name = records[id].name
+            entry:SetText(M.inboxFullReported and M.inboxFullReported(name) and ("|cffff6633" .. name .. "!|r") or name)
             M.enable(entry, id ~= selected)
             entry:Show()
         else

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.22
+
+- Added inbox-full alerts for online characters and bounded, on-demand relay through a dedicated chat channel.
+
 ## 0.8.21
 
 - Added an optional Allow everyone toggle for SENDTO forwarding.

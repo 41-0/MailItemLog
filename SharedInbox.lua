@@ -311,6 +311,8 @@ function M.initializeSharing()
     local originalChatEvent = ChatFrame_OnEvent
     if not originalChatEvent then return end
     ChatFrame_OnEvent = function(chatEvent)
+        if (chatEvent == "CHAT_MSG_CHANNEL" or chatEvent == "CHAT_MSG_CHANNEL_NOTICE")
+            and M.isInboxAlertChannel and M.isInboxAlertChannel(arg9) then return end
         if (chatEvent == "CHAT_MSG_WHISPER" or chatEvent == "CHAT_MSG_WHISPER_INFORM") and
             arg1 and string.find(arg1, SHARE_PATTERN) then return end
         return originalChatEvent(chatEvent)
