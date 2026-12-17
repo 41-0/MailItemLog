@@ -42,13 +42,15 @@ local function itemIconName(texture)
 end
 
 function M.itemDetails(name, texture, count, quality, itemQuality)
+    local itemID
     if type(texture) == "number" and type(count) == "string" then
+        itemID = texture
         texture, count, quality = count, quality, itemQuality
     end
     if type(quality) ~= "number" or quality < 0 or quality > 8 or quality ~= math.floor(quality) then
         quality = nil
     end
-    return name, count, itemIconName(texture), quality
+    return name, count, itemIconName(texture), quality, itemID
 end
 
 function M.inboxItem(index)
@@ -67,4 +69,17 @@ function M.mailItemString(getLink, index)
     local ok, link
     if index then ok, link = pcall(getLink, index) else ok, link = pcall(getLink) end
     if ok then return M.itemString(link) end
+end
+
+-- Resolve older records or APIs that expose only a name or numeric item ID.
+function M.cachedItemString(name, itemID)
+    if type(GetItemInfo) ~= "function" or not name then return end
+    local ok, cachedName, link = pcall(GetItemInfo, itemID or name)
+    if ok and cachedName == name then
+        local itemString = M.itemString(link)
+        if itemString then return itemString end
+        if type(itemID) == "number" and itemID > 0 then
+            return "item:" .. itemID .. ":0:0:0"
+        end
+    end
 end

@@ -108,12 +108,8 @@ local function showApproval()
         end
         notice:SetScript("OnDragStop", finishDrag)
         notice:SetScript("OnHide", finishDrag)
-        notice:SetBackdrop({
-            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12,
-            insets = { left = 3, right = 3, top = 3, bottom = 3 },
-        })
-        notice:SetBackdropColor(0.06, 0.06, 0.08, 0.90)
+        M.skinPanel(notice, true)
+        M.surface(notice, 1, -1, 218, 2, 0.38, 0.82, 0.74)
         M.label(notice, "GameFontNormal", 12, -9):SetText("Mail Item Log")
         notice.message = M.label(notice, "GameFontHighlightSmall", 12, -26)
         notice.message:SetWidth(196)
@@ -338,10 +334,11 @@ function M.buildSharedControls(frame)
         friendOffset = friendOffset - arg1
         M.redraw()
     end)
-    M.label(frame.friends, "GameFontNormal", 4, -4):SetText("Online friends")
+    M.skinPanel(frame.friends, true)
+    M.label(frame.friends, "GameFontNormal", 8, -5):SetText("Online friends")
     frame.friends.rows = {}
     for index = 1, 11 do
-        local entry = M.button(frame.friends, "", 149, 22, 0, -23 - (index - 1) * 23, nil)
+        local entry = M.button(frame.friends, "", 149, 22, 4, -23 - (index - 1) * 23, nil)
         entry:SetScript("OnClick", function()
             if M.shareOutgoing or not entry.friend then return end
             M.shareTarget = entry.friend
@@ -351,11 +348,11 @@ function M.buildSharedControls(frame)
         entry:SetScript("OnMouseWheel", frame.friends:GetScript("OnMouseWheel"))
         frame.friends.rows[index] = entry
     end
-    frame.friends.up = M.button(frame.friends, "Up", 71, 22, 0, -279, function()
+    frame.friends.up = M.button(frame.friends, "Up", 71, 22, 4, -279, function()
         friendOffset = friendOffset - 1
         M.redraw()
     end)
-    frame.friends.down = M.button(frame.friends, "Down", 71, 22, 78, -279, function()
+    frame.friends.down = M.button(frame.friends, "Down", 71, 22, 82, -279, function()
         friendOffset = friendOffset + 1
         M.redraw()
     end)

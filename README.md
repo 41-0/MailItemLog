@@ -13,7 +13,7 @@ The addon targets WoW 1.12 clients (`Interface: 11200`). Compatibility with thir
 
 ## Tabs
 
-Hover over an item name or icon to see its tooltip. If a record has no stored item link, the addon tries an exact item-name lookup in the client cache. When that lookup fails, the tooltip shows the item name. Shared Inbox can transmit links between compatible versions.
+Hover over an item name or icon to see its native game tooltip. The current character's Bags and open Inbox use the actual bag slot or mail attachment where available. Historical and remote items use the native item-link tooltip. If no link is available, MIL tries a cached item-name lookup; if that fails, it shows the item name. Cached lookups can omit individual enchant or other instance data. Shared Inbox can transmit links between compatible versions.
 
 
 Use **Open on** to choose which tab appears each time you open the window. Choose **Last used tab** (the default), **Sent Items**, **Inbox Items**, **Shared Inbox**, or **RTS**. The setting and last used tab are saved across sessions.
@@ -130,3 +130,8 @@ The server total is used when available, otherwise the client-reported count is 
 A client with the report must be online at the time of the query for an
 offline recipient to receive a relayed report. Channel availability and
 the server's exact error messages depend on the client and server.
+
+## Interface assets
+
+The interface uses bundled Inter fonts, licensed under the SIL Open Font
+License 1.1 (see Media/Inter-LICENSE.txt), and original flat UI textures.

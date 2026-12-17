@@ -12,7 +12,7 @@ function M.installSendHook()
     SendMail = function(recipient, subject, body)
         if M.canSendDuringForward and not M.canSendDuringForward() then return end
         if M.mailboxOpen and not M.pending and recipient and recipient ~= "" and subject and subject ~= "" then
-            local name, count, icon, quality = M.itemDetails(GetSendMailItem())
+            local name, count, icon, quality, itemID = M.itemDetails(GetSendMailItem())
             local hasAttachment = name and type(count) == "number" and count > 0
             local money = M.isRTSSubject(subject) and GetSendMailMoney() or 0
             if hasAttachment or M.isRTSSubject(subject) then
@@ -20,7 +20,8 @@ function M.installSendHook()
                     name = hasAttachment and name or nil,
                     count = hasAttachment and count or nil,
                     icon = icon,
-                    itemString = hasAttachment and M.mailItemString(GetSendMailItemLink) or nil,
+                    itemString = hasAttachment and (M.mailItemString(GetSendMailItemLink)
+                        or (itemID and M.cachedItemString(name, itemID))) or nil,
                     quality = quality,
                     sender = M.characterName,
                     recipient = recipient,

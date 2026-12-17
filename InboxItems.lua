@@ -39,12 +39,14 @@ local SETTLE_TIME = 0.10
 
 function M.cancelInboxScan()
     scan, scanAt = nil, nil
+    M.liveInboxSlots = nil
     M.inboxScanPending = false
     M.rts.candidate = nil
 end
 
 function M.scheduleInboxScan()
     scan = nil
+    M.liveInboxSlots = nil
     scanAt = GetTime() + SETTLE_TIME
     M.inboxScanPending = true
     M.rts.candidate = nil
@@ -55,7 +57,7 @@ function M.pumpInbox(now)
     local job = scan
     if not job then
         if now < scanAt then return end
-        job = { index = 1, timestamp = time(), items = {}, seen = {}, rtsCounts = {}, matches = {} }
+        job = { index = 1, timestamp = time(), items = {}, liveSlots = {}, seen = {}, rtsCounts = {}, matches = {} }
         job.rtsOnly = M.rts.returning ~= nil
         if job.rtsOnly then M.rts.inboxRefreshDeferred = true end
         scan = job
@@ -76,20 +78,23 @@ function M.pumpInbox(now)
             local _, _, sender, subject, money, cod, daysLeft, hasItem, _, returned, _, _, gm =
                 GetInboxHeaderInfo(index)
             if scan ~= job then return end
-            local name, count, icon, quality
+            local name, count, icon, quality, itemID
             local attached = hasItem and hasItem ~= 0
             if attached and (not job.rtsOnly or M.isRTSSubject(subject)) then
-                name, count, icon, quality = M.inboxItem(index)
+                name, count, icon, quality, itemID = M.inboxItem(index)
                 if scan ~= job then return end
                 if not job.rtsOnly and name and type(count) == "number" and count > 0 then
                     daysLeft = tonumber(daysLeft)
                     local itemString = M.mailItemString(GetInboxItemLink, index)
+                    if not itemString and itemID then itemString = M.cachedItemString(name, itemID) end
                     if scan ~= job then return end
-                    table.insert(job.items, {
+                    local item = {
                         name = name, count = count, icon = icon, quality = quality, sender = sender or "?",
                         itemString = itemString,
                         expires = daysLeft and daysLeft > 0 and math.floor(job.timestamp + daysLeft * 86400) or nil,
-                    })
+                    }
+                    table.insert(job.items, item)
+                    job.liveSlots[item] = index
                 end
             end
             M.inspectRTSMail(job, index, sender, subject, money, cod, attached, returned, gm, name, count)
@@ -104,6 +109,7 @@ function M.pumpInbox(now)
     M.cancelInboxScan()
     if not job.rtsOnly then
         M.db.inboxes[M.characterKey] = { timestamp = job.timestamp, items = job.items }
+        M.liveInboxSlots = job.liveSlots
         if M.characterModuleLoaded then M.recordCharacterInbox(job) end
         if M.observeInboxAlert then M.observeInboxAlert(job) end
     end

@@ -108,20 +108,13 @@ local function buildCard()
     frame:SetScript("OnDragStop", finishDrag)
     frame:SetScript("OnHide", finishDrag)
     frame:SetFrameStrata("DIALOG")
-    frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        edgeSize = 14,
-        insets = { left = 4, right = 4, top = 4, bottom = 4 },
-    })
-    frame:SetBackdropColor(0.06, 0.05, 0.04, 0.95)
+    M.skinPanel(frame, true)
+    M.surface(frame, 1, -1, 308, 2, 1, 0.46, 0.24)
     M.label(frame, "GameFontNormal", 12, -10):SetText("Mail Item Log")
     frame.message = M.label(frame, "GameFontHighlight", 12, -32)
     frame.message:SetTextColor(1, 0.45, 0.2)
     M.label(frame, "GameFontHighlightSmall", 12, -51):SetText("Reported by MIL. Check the mailbox.")
-    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -3, -3)
-    close:SetScript("OnClick", function()
+    M.closeButton(frame, function()
         if frame.target and cache[frame.target] then shown[frame.target] = cache[frame.target].at end
         frame:Hide()
         frame.target, frame.visibleAt, frame.remaining = nil, nil, nil

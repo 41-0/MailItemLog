@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.1
+
+- Used live native bag and inbox tooltips when available, with cached item-link fallback for historical records.
+
+## 0.9.0
+
+- Redesigned the main window, tabs, tables, filters, dialogs and notices with a dark slate and teal theme.
+- Bundled Inter fonts and original UI state textures.
+
+## 0.8.28
+
+- Allowed the main window to be dragged beyond the screen edges.
+
 ## 0.8.27
 
 - Cleared inbox-full warnings immediately on inbox updates below the 100-mail cap, including clients returning a single count.

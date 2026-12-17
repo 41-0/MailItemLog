@@ -359,39 +359,36 @@ local function allowedNames(config)
     return names
 end
 
-local function popup(parent, title, height)
+local function popup(parent, title, width, height)
     local frame = CreateFrame("Frame", nil, parent)
-    frame:SetWidth(760)
+    frame:SetWidth(width)
     frame:SetHeight(height)
     frame:SetPoint("CENTER", parent, "CENTER", 0, 0)
     frame:SetFrameStrata("FULLSCREEN_DIALOG")
     frame:EnableMouse(true)
-    frame:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-        edgeSize = 24,
-        insets = { left = 6, right = 6, top = 6, bottom = 6 },
-    })
-    frame:SetBackdropColor(0.08, 0.08, 0.08, 1)
-    M.label(frame, "GameFontNormalLarge", 21, -19):SetText(title)
-    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -5)
-    close:SetScript("OnClick", function() frame:Hide() end)
+    M.skinPanel(frame, true)
+    M.surface(frame, 1, -1, width - 2, 39, 0.085, 0.13, 0.18)
+    M.surface(frame, 16, -14, 3, 24, 0.38, 0.82, 0.74)
+    M.label(frame, "GameFontNormalLarge", 27, -13):SetText(title)
+    M.closeButton(frame, function() frame:Hide() end)
     frame:Hide()
     return frame
 end
 
 local function buildAllowed(panel)
-    M.label(panel, "GameFontHighlightSmall", 21, -49):SetText(
-        "When Allow everyone is off, both the sender and recipient must be listed.")
+    local help = M.label(panel, "GameFontHighlightSmall", 21, -49)
+    help:SetWidth(338)
+    help:SetHeight(28)
+    help:SetText("When Allow everyone is off, both the sender and recipient must be listed.")
     local input = CreateFrame("EditBox", "MailItemLogTransferName", panel, "InputBoxTemplate")
-    input:SetPoint("TOPLEFT", panel, "TOPLEFT", 26, -76)
+    input:SetPoint("TOPLEFT", panel, "TOPLEFT", 26, -82)
     input:SetWidth(170)
     input:SetHeight(24)
     input:SetAutoFocus(false)
     input:SetMaxLetters(24)
+    M.styleInput(input)
     panel.nameInput = input
-    panel.message = M.label(panel, "GameFontHighlightSmall", 301, -84)
+    panel.message = M.label(panel, "GameFontHighlightSmall", 21, -111)
 
     local function addName()
         local _, _, name = string.find(input:GetText() or "", "^%s*(%a+)%s*$")
@@ -415,29 +412,30 @@ local function buildAllowed(panel)
     input:SetScript("OnEnterPressed", addName)
     input:SetScript("OnEscapePressed", function() input:ClearFocus() end)
     panel:SetScript("OnHide", function() input:ClearFocus() end)
-    M.button(panel, "Add", 84, 24, 209, -76, addName)
+    M.button(panel, "Add", 84, 24, 209, -82, addName)
 
     panel.page = 1
     panel.rows = {}
     for index = 1, 9 do
-        local y = -112 - (index - 1) * 26
+        local y = -137 - (index - 1) * 26
+        M.surface(panel, 16, y + 1, 348, 25, 0.085, 0.13, 0.18, math.mod(index, 2) == 1 and 0.9 or 0.45)
         local row = { label = M.label(panel, "GameFontHighlight", 24, y - 5) }
-        row.remove = M.button(panel, "Remove", 84, 22, 209, y, function()
+        row.remove = M.button(panel, "Remove", 84, 22, 272, y, function()
             if not row.key then return end
             forwardCommand("remove " .. row.key, true)
             M.redraw()
         end)
         panel.rows[index] = row
     end
-    panel.previous = M.button(panel, "Previous", 90, 23, 21, -352, function()
+    panel.previous = M.button(panel, "Previous", 90, 23, 21, -378, function()
         panel.page = panel.page - 1
         M.redraw()
     end)
-    panel.next = M.button(panel, "Next", 90, 23, 117, -352, function()
+    panel.next = M.button(panel, "Next", 90, 23, 117, -378, function()
         panel.page = panel.page + 1
         M.redraw()
     end)
-    panel.pageLabel = M.label(panel, "GameFontHighlightSmall", 218, -359)
+    panel.pageLabel = M.label(panel, "GameFontHighlightSmall", 218, -385)
 end
 
 local function redrawAllowed(panel, config)
@@ -463,15 +461,16 @@ local function redrawAllowed(panel, config)
 end
 
 
-local function buildHistory(parent, top, bottom)
+local function buildHistory(parent, top, bottom, width)
     local list = { page = 1, rows = {} }
     for index = 1, 8 do
         local y = top - (index - 1) * 34
-        local title = M.label(parent, "GameFontHighlight", 21, y)
-        title:SetWidth(710)
+        M.surface(parent, 16, y + 3, width, 33, 0.10, 0.15, 0.20, math.mod(index, 2) == 1 and 0.95 or 0.48)
+        local title = M.label(parent, "GameFontHighlight", 24, y)
+        title:SetWidth(width - 16)
         title:SetHeight(15)
-        local detail = M.label(parent, "GameFontHighlightSmall", 21, y - 16)
-        detail:SetWidth(710)
+        local detail = M.label(parent, "GameFontHighlightSmall", 24, y - 16)
+        detail:SetWidth(width - 16)
         detail:SetHeight(14)
         list.rows[index] = { title = title, detail = detail }
     end
@@ -516,12 +515,12 @@ function M.buildTransferControls(frame)
     panel:Hide()
     frame.transferPanel = panel
 
-    local allowed = popup(panel, "Allowed characters", 395)
+    local allowed = popup(panel, "Allowed characters", 380, 421)
     panel.allowed = allowed
     buildAllowed(allowed)
-    local success = popup(panel, "Successful transfers", 395)
+    local success = popup(panel, "Successful transfers", 760, 395)
     panel.success = success
-    success.history = buildHistory(success, -54, -352)
+    success.history = buildHistory(success, -54, -352, 728)
     panel:SetScript("OnHide", function()
         allowed:Hide()
         success:Hide()
@@ -564,13 +563,15 @@ function M.buildTransferControls(frame)
     M.label(panel, "GameFontHighlightSmall", 21, -116):SetText(
         "Use SENDTO Name as the subject and a different body for each request.")
     M.label(panel, "GameFontNormal", 21, -148):SetText("Pending and failed transfers")
-    panel.history = buildHistory(panel, -180, -487)
+    panel.history = buildHistory(panel, -180, -487, 793)
 end
 
 function M.redrawTransferControls(panel)
     local config = settings()
     panel.toggle:SetText(config.enabled and "Auto-forward: On" or "Auto-forward: Off")
     panel.allowEveryone:SetText(config.allowEveryone and "Allow everyone: On" or "Allow everyone: Off")
+    M.styleButton(panel.toggle, config.enabled and "selected" or "button")
+    M.styleButton(panel.allowEveryone, config.allowEveryone and "selected" or "button")
     local entries = {}
     if config.pending then table.insert(entries, config.pending) end
     for _, entry in ipairs(config.failures) do

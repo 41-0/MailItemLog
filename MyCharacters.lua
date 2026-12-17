@@ -290,10 +290,12 @@ function M.buildCharacterControls(frame)
     end
     local function wheel() scroll(-(tonumber(arg1) or 0)) end
     sidebar:SetScript("OnMouseWheel", wheel)
-    M.label(sidebar, "GameFontNormal", 4, -4):SetText("Characters")
+    M.skinPanel(sidebar, true)
+    M.label(sidebar, "GameFontNormal", 8, -5):SetText("Characters")
     sidebar.rows = {}
     for index = 1, 11 do
-        local entry = M.button(sidebar, "", 149, 22, 0, -23 - (index - 1) * 23, nil)
+        local entry = M.button(sidebar, "", 149, 22, 4, -23 - (index - 1) * 23, nil)
+        M.styleButton(entry, "sidebar")
         entry:SetScript("OnClick", function()
             if not entry.characterKey then return end
             selected = entry.characterKey
@@ -304,8 +306,8 @@ function M.buildCharacterControls(frame)
         entry:SetScript("OnMouseWheel", wheel)
         sidebar.rows[index] = entry
     end
-    sidebar.up = M.button(sidebar, "Up", 71, 22, 0, -279, function() scroll(-1) end)
-    sidebar.down = M.button(sidebar, "Down", 71, 22, 78, -279, function() scroll(1) end)
+    sidebar.up = M.button(sidebar, "Up", 71, 22, 4, -279, function() scroll(-1) end)
+    sidebar.down = M.button(sidebar, "Down", 71, 22, 82, -279, function() scroll(1) end)
     frame.characterInfo = M.label(frame, "GameFontHighlightSmall", 183, -145)
     frame.characterInfo:SetHeight(24)
     frame.characterModeButtons = {}
@@ -317,6 +319,7 @@ function M.buildCharacterControls(frame)
             M.page = 1
             M.redraw()
         end)
+        M.styleButton(button, "tab")
         button:ClearAllPoints()
         if previous then
             button:SetPoint("RIGHT", previous, "LEFT", -4, 0)
@@ -324,6 +327,12 @@ function M.buildCharacterControls(frame)
         frame.characterModeButtons[name] = button
         previous = button
     end
+end
+
+function M.isCurrentBagView()
+    local record = selected and records[selected]
+    return mode == "Bags" and record and record.realm == GetRealmName()
+        and record.name == M.characterName
 end
 
 function M.getCharacterTabItems(frame)
