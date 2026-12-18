@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Restored the native WoW button appearance for Return RTS in the mailbox.
+
 ## 0.9.1
 
 - Used live native bag and inbox tooltips when available, with cached item-link fallback for historical records.

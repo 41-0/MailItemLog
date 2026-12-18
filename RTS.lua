@@ -316,11 +316,14 @@ function M.initializeRTS()
     if M.db.autoReturnRTS == nil then M.db.autoReturnRTS = true end
     if M.db.logRTSInSent == nil then M.db.logRTSInSent = true end
     if not InboxFrame then return end
-    local control = M.button(InboxFrame, "Return RTS", 104, 23, 0, 0, function()
+    local control = CreateFrame("Button", nil, InboxFrame, "UIPanelButtonTemplate")
+    control:SetWidth(104)
+    control:SetHeight(23)
+    control:SetPoint("TOPLEFT", MailFrame or InboxFrame, "TOPLEFT", 69, -51)
+    control:SetText("Return RTS")
+    control:SetScript("OnClick", function()
         M.startRTSReturn(true)
     end)
-    control:ClearAllPoints()
-    control:SetPoint("TOPLEFT", MailFrame or InboxFrame, "TOPLEFT", 69, -51)
 end
 
 function M.buildRTSControls(frame)
